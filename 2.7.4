@@ -1,0 +1,27 @@
+install_bundler() {
+  "$PREFIX_PATH"/bin/gem install bundler:2.4.22
+}
+
+RUBY_CFLAGS="-O3 -march=native"
+case "$(cc -v 2>&1)" in
+  *gcc*)
+    RUBY_CFLAGS+=" -Wno-discarded-qualifiers"
+    RUBY_CFLAGS+=" -Wno-incompatible-pointer-types"
+    RUBY_CFLAGS+=" -Wno-int-conversion"
+    RUBY_CFLAGS+=" -Wno-return-type"
+    # GCC 15 porting: Use -std=gnu99 with relaxed type checking
+    RUBY_CFLAGS+=" -std=gnu99 -Wno-error=implicit-function-declaration"
+    ;;
+  *clang*)
+    RUBY_CFLAGS+=" -Wno-incompatible-function-pointer-types"
+    RUBY_CFLAGS+=" -Wno-int-conversion"
+    RUBY_CFLAGS+=" -Wno-return-type"
+    ;;
+esac
+export RUBY_CFLAGS
+
+package_option ruby configure --with-out-ext=tcl --with-out-ext=tk --disable-install-doc
+
+install_package "openssl-1.1.1w" "https://www.openssl.org/source/openssl-1.1.1w.tar.gz#cf3098950cb4d853ad95c0841f1f9c6d3dc102dccfcacd521d93925208b76ac8" openssl
+install_package "ruby-2.7.4" "https://cache.ruby-lang.org/pub/ruby/2.7/ruby-2.7.4.tar.gz#3043099089608859fc8cce7f9fdccaa1f53a462457e3838ec3b25a7d609fbc5b" enable_shared standard
+install_bundler
